@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Photo checklist · Office Object Detection</title>
+<style>
+  :root { color-scheme: light; --ink:#173b35; --muted:#546862; --paper:#faf9f4; --line:#d9dfd5; --green:#12614e; --mint:#e2f1e5; }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,sans-serif }
+  main { width:min(100% - 32px,730px); margin:clamp(20px,4vw,46px) auto 32px }
+  .flex { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+  .kicker { font-size:.76rem; font-weight:750; letter-spacing:.105em; text-transform:uppercase; color:var(--green) }
+  h1,h2,p { margin:0 }
+  h1 { font:normal clamp(2rem,5vw,3.1rem)/1.16 Georgia,serif; letter-spacing:-.038em; margin:7px 0 0 }
+  h2 { font-size:1.4rem; margin:18px 0 4px; letter-spacing:-.03em }
+  p,footer { color:var(--muted) }
+  .total { font-size:.95rem; font-weight:650; font-variant-numeric:tabular-nums }
+  progress { appearance:none; width:100%; display:block; height:7px; border:0; border-radius:4px; overflow:hidden; margin:15px 0 22px; background:var(--line) }
+  progress::-webkit-progress-bar { background:var(--line) }
+  progress::-webkit-progress-value { background:var(--green) }
+  progress::-moz-progress-bar { background:var(--green) }
+  section { background:white; border:1px solid var(--line); border-radius:18px; padding:clamp(16px,4vw,30px); box-shadow:0 5px 22px #27392807 }
+  button,select { min-height:44px; border:1px solid #c5d1c6; background:white; color:var(--ink); border-radius:9px; font:650 .94rem/1.3 system-ui,sans-serif; padding:10px 15px; cursor:pointer }
+  select { max-width:100%; padding-right:8px }
+  :focus-visible { outline:3px solid #bf6517; outline-offset:3px }
+  button:enabled:hover,select:hover { border-color:var(--green); background:#eef5ee }
+  button.primary { background:var(--green); border-color:var(--green); color:white }
+  button.primary:enabled:hover { background:#0c493c }
+  button:disabled { opacity:.5; cursor:default }
+  #counts { font-size:.88rem; font-weight:600; color:var(--muted) }
+  .views { display:flex; gap:6px }
+  .views button { min-width:44px; padding:8px; border-radius:50% }
+  .views [aria-pressed="true"] { background:var(--ink); color:white }
+  .views [aria-pressed="false"].complete { background:var(--mint); border-color:#90b09c }
+  fieldset { border:0; min-width:0; padding:0; margin:17px 0 18px }
+  legend { font-size:.87rem; font-weight:650; padding:0 0 8px }
+  .object { display:flex; gap:13px; align-items:center; cursor:pointer; min-height:58px; padding:9px 13px; margin:6px 0; border:1px solid var(--line); border-radius:10px }
+  .object:hover { border-color:#7da397 }
+  .object:has(:checked) { background:var(--mint); border-color:#b4d7c0 }
+  input[type=checkbox] { margin:0; width:23px; height:23px; flex-shrink:0; accent-color:var(--green); cursor:pointer }
+  .row { display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 12px; width:100%; justify-content:space-between }
+  .row code { color:#385b52; font: .9rem ui-monospace,Consolas,monospace; overflow-wrap:anywhere }
+  .scene-info { margin:4px 0 0; font-size:.9rem }
+  .tools { margin:20px 0 10px; justify-content:flex-start }
+  #notice { font-size:.9rem; color:var(--green); font-weight:600; margin:7px 0 }
+  footer { font-size:.85rem }
+  @media(max-width:520px) {
+    main { width:calc(100% - 24px); margin-top:17px }
+    progress { margin:10px 0 14px }
+    h2 { font-size:1.18rem; margin-top:12px }
+    .views { width:100%; justify-content:space-between }
+    .object { padding:10px; margin:5px 0 }
+    .row { flex-direction:column }
+    button,select { padding:9px 11px; font-size:.89rem }
+    .nav button { flex:1 }
+    .tools { margin-top:14px }
+    p { font-size:.92rem }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">Office detector &nbsp; / &nbsp; Phase 2</div>
+    <div class="flex"><h1>Photo checklist</h1><span class="total" id="total" aria-live="polite"></span></div>
+    <progress max="320" value="0" aria-label="Overall photo progress"></progress>
+  </header>
+  <section aria-label="Current photo session">
+    <div class="flex">
+      <select id="scene" aria-label="Scene"></select>
+      <div id="views" class="views" role="group" aria-label="Choose a view"></div>
+    </div>
+    <div class="scene-info" id="counts" aria-live="polite"></div>
+    <h2 id="title"></h2>
+    <p id="tip"></p>
+    <fieldset>
+      <legend>One object per JPEG. Tick each photo after saving it with the name shown.</legend>
+      <div id="objects"></div>
+    </fieldset>
+    <div class="flex nav">
+      <button id="back" type="button">Previous view</button>
+      <button id="next" type="button" class="primary">Next view</button>
+    </div>
+  </section>
+  <div class="flex tools">
+    <button id="export" type="button" disabled>Export scene log</button>
+    <button id="restore" type="button">Import scene log</button>
+    <input id="csv" type="file" accept=".csv,text/csv" hidden>
+  </div>
+  <div id="notice" role="status"></div>
+  <footer>
+    <p id="storage"></p>
+    <p>This page has no camera or photo access. Export saves only the checked filenames and scene IDs to <strong>scenes.csv</strong>. Import merges a log from this checklist. Keep the JPEGs separately.</p>
+  </footer>
+</main>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const classes = ['Stapler','Pen','Pencil','Glasses']
+const views = [
+  ['Overhead', 'Use a desk near a window for the first scene. Photograph each object separately from above. Keep every edge in focus.'],
+  ['Close up', 'Move closer and keep a margin around the whole object. Include the ends of the pen and pencil.'],
+  ['At an angle', 'Turn the object diagonally. Tilt the camera slightly. Match the pen and pencil angles and distances.'],
+  ['Off centre', 'Step back and place the object near a corner, fully inside the frame. Keep it large enough to recognise.'],
+  ['Change the surroundings', 'Rotate each object. Add a book or cable without covering the object. Try glasses folded or open on the desk.']
+]
+const sceneId = n => 'S'+String(n+1).padStart(2,'0')
+const sceneCount = 16
+const stepCount = sceneCount * views.length
+const plan = Array.from({length:stepCount}, (_,i) => classes.map(label => ({
+  label, scene:sceneId(Math.floor(i / views.length)),
+  name:label.toLowerCase()+'_'+String(i+1).padStart(3,'0')+'.jpg'
+})))
+const all = plan.flat()
+const expected = new Map(all.map(item => [item.name, item.scene]))
+const key = 'office-detector.photo-checklist.v1'
+let step = 0
+let saved = new Set()
+const storageWarning = 'Browser storage is unavailable. Export your log before closing this page.'
+try {
+  const old = JSON.parse(localStorage.getItem(key) || '{}')
+  if (Number.isInteger(old.step) && old.step >= 0 && old.step < stepCount) step = old.step
+  if (Array.isArray(old.saved)) saved = new Set(old.saved.filter(name => expected.has(name)))
+  byId('storage').textContent='Progress stays in this browser when local storage is available. Export a backup after each session.'
+} catch { byId('storage').textContent=storageWarning }
+
+function persist() {
+  try { localStorage.setItem(key,JSON.stringify({step,saved:[...saved]})) }
+  catch { byId('storage').textContent=storageWarning }
+}
+
+for(let i=0;i<sceneCount;i++) {
+  byId('scene').add(new Option('Scene '+sceneId(i),String(i)))
+}
+views.forEach(([title],i) => {
+  const button = document.createElement('button')
+  button.type='button'
+  button.textContent=i+1
+  button.title=title
+  button.onclick=() => go(step-step%views.length+i)
+  byId('views').append(button)
+})
+
+function refresh() {
+  const scene = Math.floor(step/views.length)
+  const count = all.filter(r => r.scene === sceneId(scene) && saved.has(r.name)).length
+  byId('total').textContent=saved.size+' / '+all.length+' saved'
+  document.querySelector('progress').value=saved.size
+  byId('counts').textContent=count+' of 20 photos saved in '+sceneId(scene)
+  Array.from(byId('views').children).forEach((button,i) => {
+    const n=plan[scene*views.length+i].filter(row => saved.has(row.name)).length
+    button.setAttribute('aria-pressed',String(i===step%views.length))
+    button.setAttribute('aria-label','View '+(i+1)+', '+views[i][0]+', '+n+' of 4 saved')
+    button.classList.toggle('complete',n===classes.length)
+  })
+  byId('export').disabled=!saved.size
+}
+
+function render() {
+  const i=step%views.length
+  byId('scene').value=String(Math.floor(step/views.length))
+  byId('title').textContent='View '+(i+1)+' · '+views[i][0]
+  byId('tip').textContent=step>0 && i===0 ?
+    'Use a genuinely different setup for this scene. Start with a clear overhead photo of each item, one at a time.' : views[i][1]
+  byId('objects').replaceChildren()
+  for (const {label,name} of plan[step]) {
+    const row=document.createElement('label')
+    row.className='object'
+    const box=document.createElement('input')
+    box.type='checkbox'
+    box.checked=saved.has(name)
+    box.onchange=() => {
+      if (box.checked) saved.add(name)
+      else saved.delete(name)
+      persist()
+      refresh()
+      byId('notice').textContent=plan[step].every(item => saved.has(item.name)) ?
+        'Four marked. Check sharpness and framing before moving on.' : ''
+    }
+    const caption=document.createElement('span')
+    caption.className='row'
+    const title=document.createElement('strong')
+    title.textContent=label
+    const file=document.createElement('code')
+    file.textContent=name
+    caption.append(title,file)
+    row.append(box,caption)
+    byId('objects').append(row)
+  }
+  byId('back').disabled=step===0
+  byId('next').disabled=step===stepCount-1
+  byId('next').textContent=i===views.length-1 ? 'Next scene' : 'Next view'
+  byId('back').textContent=i===0 && step>0 ? 'Previous scene' : 'Previous view'
+  refresh()
+}
+function go(n) {
+  if (n<0 || n>=stepCount) return
+  step=n
+  byId('notice').textContent=''
+  persist()
+  render()
+}
+byId('scene').onchange=e => go(Number(e.target.value)*views.length)
+byId('back').onclick=() => go(step-1)
+byId('next').onclick=() => go(step+1)
+
+byId('export').onclick=() => {
+  const rows=all.filter(item => saved.has(item.name)).map(item => item.name+','+item.scene)
+  const data=['filename,scene',...rows,''].join('\n')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}))
+  a.download='scenes.csv'
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  byId('notice').textContent='Export requested for '+rows.length+' checked photos. Keep the latest CSV as your backup.'
+}
+byId('restore').onclick=() => byId('csv').click()
+byId('csv').onchange=async e => {
+  const file=e.target.files[0]
+  e.target.value=''
+  if (!file) return
+  try {
+    if (!/\.csv$/i.test(file.name) || file.size>50000) throw Error()
+    const lines=(await file.text()).trim().split(/\r?\n/)
+    if (lines.shift()!=='filename,scene') throw Error()
+    const incoming=new Set()
+    for(const line of lines) {
+      const parts=line.split(',')
+      if (parts.length!==2 || expected.get(parts[0])!==parts[1]) throw Error()
+      incoming.add(parts[0])
+    }
+    const before=saved.size
+    for (const name of incoming) saved.add(name)
+    persist()
+    render()
+    byId('notice').textContent='New saved photos from this log — '+(saved.size-before)+'. Existing checks were kept.'
+  } catch {
+    byId('notice').textContent='Choose a scenes.csv exported by this checklist. Your checks are unchanged.'
+  }
+}
+render()
+</script>
+</body>
+</html>

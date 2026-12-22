@@ -13,12 +13,17 @@ The setup notebook runs without photos. It checks Python, the eight libraries, a
 
 Use Colab's preinstalled GPU libraries. Installing this repository's CPU packages in Colab would switch PyTorch to CPU. You can disconnect the runtime after the check. No GPU time is needed while taking photos.
 
+## 2 · Take the first four photos
+
+Follow the [first photo session](PHOTO_GUIDE.md). Start with one photo each of a stapler, pen, pencil and pair of glasses on the same desk, with only one target object in each frame. Keep the originals on your device. The [offline checklist](tools/photo-checklist/index.html) can track saved photos and export the scene log.
+
 ## Project files
 
 | File or folder | What it holds |
 | --- | --- |
 | `data/images/` | Working copies of photos after resizing. Originals stay separate. |
 | [annotations.csv](data/annotations.csv) | The image name, object label and box edges in pixels, one row per labelled photo. |
+| [scenes.csv](data/scenes.csv) | The scene ID for each saved photo. Photos from the same setup stay together. |
 | [splits.csv](data/splits.csv) | The use of each photo. Training teaches the model, validation guides changes and testing measures the final result. |
 | `src/` | Python source files, starting with an empty package. |
 | `notebooks/` | Notebooks that run in the browser. |
