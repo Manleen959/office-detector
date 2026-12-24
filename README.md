@@ -1,50 +1,42 @@
-# Office Object Detection
+# OfficeNet · one object per photograph
 
-The goal is to train a small PyTorch model from scratch. Given a photo of one object, it will predict **Stapler**, **Pen**, **Pencil** or **Glasses** and return the four edges of a box around the object in the original photo's pixels.
+This branch contains a compact PyTorch CNN trained from random weights. Each photo should show one stapler, pen, pencil or pair of glasses. The model always predicts one label and one rectangle. It has no empty-scene or multiple-object mode.
 
-## 1 · Check the setup
+This experiment includes 72 real stills taken from six owner-supplied recordings. The earlier guide advised against video frames. Confirm the acceptability of these stills and AI-assisted annotations with the evaluator before submitting. See [SOURCES.md](SOURCES.md) and [REPORT.md](REPORT.md). Earlier numbered notebooks and photo instructions describe a previous version and should be skipped for this build.
 
-The setup notebook runs without photos. It checks Python, the eight libraries, a CPU calculation and any GPU that Colab assigns.
+## Use Google Colab
 
-1. Open [01_setup.ipynb](notebooks/01_setup.ipynb) on GitHub and click **Download raw file**.
-2. Open [Google Colab](https://colab.research.google.com/) and select **Upload notebook**. Choose the downloaded file.
-3. Under **Runtime → Change runtime type**, choose **T4 GPU** if available, then **Save**. CPU is enough to check the setup.
-4. Choose **Runtime → Run all**. Look for **Setup checks passed**. The first cell shows the actual device. Only a GPU name containing T4 confirms a T4 assignment.
+Open OfficeNet-Colab.ipynb in Colab. Run the cells in order and choose the trusted OfficeNet-project.zip when prompted. That package includes the data, weights, scores and figures. The last cell accepts new photographs and downloads predictions.csv. Colab uses the runtime's installed libraries. For the pinned environment use the steps below.
 
-Use Colab's preinstalled GPU libraries. Installing this repository's CPU packages in Colab would switch PyTorch to CPU. You can disconnect the runtime after the check. No GPU time is needed while taking photos.
+## Run on CPU
 
-## 2 · Take the first four photos
+Use Python 3.12 on Linux, with the project root as the current directory. The complete archive already contains data/images and the metadata files. When working from GitHub, extract office-data.zip at the repository root to populate data/ before training or scoring. The photo archive and all visual outputs are distributed separately from GitHub.
 
-Follow the [first photo session](PHOTO_GUIDE.md). Start with one photo each of a stapler, pen, pencil and pair of glasses on the same desk, with only one target object in each frame. Keep the originals on your device. The [offline checklist](tools/photo-checklist/index.html) can track saved photos and export the scene log.
-
-## Project files
-
-| File or folder | What it holds |
-| --- | --- |
-| `data/images/` | Working copies of photos after resizing. Originals stay separate. |
-| [annotations.csv](data/annotations.csv) | The image name, object label and box edges in pixels, one row per labelled photo. |
-| [scenes.csv](data/scenes.csv) | The scene ID for each saved photo. Photos from the same setup stay together. |
-| [splits.csv](data/splits.csv) | The use of each photo. Training teaches the model, validation guides changes and testing measures the final result. |
-| `src/` | Python source files, starting with an empty package. |
-| `notebooks/` | Notebooks that run in the browser. |
-| `checkpoints/` | Model weights saved during training. |
-| [predict.py](predict.py) | A placeholder for CPU prediction. No model has been trained. |
-| [SOURCES.md](SOURCES.md) and [REPORT.md](REPORT.md) | Image credits and the project report. |
-
-## Reproduce the CPU setup
-
-For a separate Linux machine, the tested environment uses Python 3.12 and the eight package versions in [requirements.txt](requirements.txt). The following commands run from the repository root. Colab users can skip them.
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip check
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python predict.py --input_dir path/to/photos --output predictions.csv
 ```
 
-## Project rules
+The script reads .jpg, .jpeg and .png files in the supplied folder, ignoring case. Coordinates refer to the upright, EXIF-corrected original image. Top and left edges are inclusive. Bottom and right edges are exclusive. The bundled best.pt belongs to the 192-pixel version. The 320-pixel model from the earlier project uses different weights.
 
-- Use real photographs and human annotations. Credit every external dataset and verify its licence.
-- Train from scratch with fewer than 2,000,000 trainable parameters. Use torchvision only for transforms and scikit-learn only for the confusion matrix.
-- Exclude pretrained weights, model libraries such as timm and torchvision.models, YOLO, Lightning and fastai.
-- Keep original photos, credentials and training runs out of GitHub uploads. The Git ignore file protects local Git operations only.
-- Confirm the annotation and source formats against sections 3.2 and 3.5 of the full assignment before labelling or importing public data.
+## Reproduce the experiment
+
+Run in a fresh working copy to keep the supplied weights. Training replaces the files in checkpoints/. No raw recordings are needed. The training comparison on CPU used two threads, seed 42 and the file order in the supplied CSVs.
+
+```sh
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 MPLBACKEND=Agg
+python -m src.make_splits
+python -m src.checks
+python -m src.model
+python -m src.train --compare
+python compare_views.py
+python evaluate.py --split val
+python evaluate.py --split test
+```
+
+The first two commands recreate the scene split, validate labels and save the training RGB statistics. The comparison includes a smoke test, a 16-photo fit check and two independent training runs. The checkpoint with lowest validation loss wins. The training summary describes the state before test evaluation. Evaluation creates outputs/test/metrics.json, predictions.csv, details.csv and examples.jpg. Scores can vary with hardware and library changes.
+
+To verify the video-derived subset, optionally run `python -m src.extract path/to/six_clips` with the original filenames. It writes the 72 JPEGs into rebuilt/. The manifest specifies decoded frame indices and crop boundaries. The annotations already use resized image coordinates. Never split adjacent frames between training and testing.
