@@ -1,0 +1,6 @@
+label,train,val,test,total
+Stapler,21,5,5,31
+Pen,21,5,5,31
+Pencil,21,5,5,31
+Glasses,21,5,5,31
+Total,84,20,20,124

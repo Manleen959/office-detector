@@ -1,4 +1,4 @@
-"""Build reproducible scene-level splits for the 52-photo office dataset.
+"""Build reproducible scene-level splits for the 124-photo office dataset.
 
 Run python src/make_splits.py from the folder containing data/.
 The inputs are annotations.csv and scenes.csv. No photos or labels are edited.
@@ -12,7 +12,7 @@ from random import Random
 CLASSES = ("Stapler", "Pen", "Pencil", "Glasses")
 SPLITS = ("train", "val", "test")
 # Reserve the desk for final testing. The tile setup is used for training.
-PERSONAL = {"S01": "test", "S02": "train"}
+PERSONAL = {"S01": "test", "S02": "train", "hand": "train", "kitchen": "val", "sofa": "train"}
 SEED = 42
 
 
@@ -40,8 +40,8 @@ def csv_string(header, records):
 def make_splits(annotations, scenes):
     labels = index_csv(annotations, "filename,label,xmin,ymin,xmax,ymax")
     groups = index_csv(scenes, "filename,scene")
-    if labels.keys() != groups.keys() or len(labels) != 52:
-        raise ValueError("Expected the same 52 filenames in both input files.")
+    if labels.keys() != groups.keys() or len(labels) != 124:
+        raise ValueError("Expected the same 124 filenames in both input files.")
 
     by_scene = defaultdict(list)
     for name, row in labels.items():
@@ -52,12 +52,13 @@ def make_splits(annotations, scenes):
             raise ValueError(f"Check the scene ID for {name}")
         by_scene[group].append(name)
 
-    # Each personal background contributes one group of 20. A group can
+    # Each personal background contributes one group. A group can
     # never cross the split boundary because we assign the entire scene.
-    expected = Counter({label: 5 for label in CLASSES})
+    per_class = dict(S01=5,S02=5,hand=8,kitchen=4,sofa=6)
     for group in PERSONAL:
+        expected = Counter({label: per_class[group] for label in CLASSES})
         if Counter(labels[f]["label"] for f in by_scene[group]) != expected:
-            raise ValueError(f"Expected five photos per class in {group}.")
+            raise ValueError(f"Expected {per_class[group]} photos per class in {group}.")
 
     # Each public photo has its own source scene. Pick one per class for
     # validation. Use the other two per class to give training more variety.
@@ -84,7 +85,7 @@ def make_splits(annotations, scenes):
     table = []
     for label in CLASSES:
         sizes = [counts[label, part] for part in SPLITS]
-        if sizes != [7, 1, 5]:
+        if sizes != [21, 5, 5]:
             raise ValueError(f"Unexpected split counts for {label}: {sizes}")
         table.append([label, *sizes, sum(sizes)])
     table.append(["Total", *(sum(row[i] for row in table) for i in range(1, 5))])

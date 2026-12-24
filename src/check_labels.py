@@ -23,7 +23,7 @@ else:
 def check_dataset(names, read):
     required = {"annotations.csv", "scenes.csv"}
     if not required <= names:
-        raise ValueError("Choose the Step 5 or Step 6 ZIP, or its extracted data folder.")
+        raise ValueError("Choose the dataset ZIP, or its extracted data folder.")
     annotations = read("annotations.csv").decode("utf-8-sig")
     scenes = read("scenes.csv").decode("utf-8-sig")
     rows = index_csv(annotations, "filename,label,xmin,ymin,xmax,ymax")
@@ -60,8 +60,8 @@ def check_dataset(names, read):
             raise ValueError(f"The object in {name} spans less than 5% of the image long edge.")
         counts[label] += 1
 
-    if counts != Counter({label: 13 for label in CLASSES}):
-        raise ValueError("Expected 13 photographs of each of the four objects.")
+    if counts != Counter({label: 31 for label in CLASSES}):
+        raise ValueError("Expected 31 photographs of each of the four objects.")
     print(f"Verified {len(rows)} distinct photos and {len(rows)} bounding boxes.")
     print(" | ".join(f"{label} {counts[label]}" for label in CLASSES))
     if "splits.csv" not in names:
@@ -80,7 +80,7 @@ def check_dataset(names, read):
         raise ValueError("A scene appears in more than one split.")
     expected, _ = make_splits(annotations, scenes)
     if parts != index_csv(expected, "filename,split"):
-        raise ValueError("The split differs from the saved Step 6 method with seed 42.")
+        raise ValueError("The split differs from the saved scene method with seed 42.")
     totals = Counter(part["split"] for part in parts.values())
     print(" | ".join(f"{part} {totals[part]}" for part in SPLITS))
     print(f"Step 7 checks passed. All {len(scene_sets)} scenes stay within one split each.")
