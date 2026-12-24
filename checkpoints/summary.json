@@ -1,0 +1,82 @@
+{
+  "selection": "Lowest validation loss across both runs",
+  "selected": "augmented",
+  "checkpoint": "best.pt",
+  "smoke": {
+    "epochs": 2,
+    "batches_per_epoch": 11,
+    "photos_per_epoch": 84
+  },
+  "fit_check": {
+    "examples": 16,
+    "start": {
+      "epoch": 0,
+      "loss": 3.2930402755737305,
+      "accuracy": 0.25,
+      "mean_iou": 0.3254913240671158
+    },
+    "end": {
+      "epoch": 30,
+      "loss": 0.7902223467826843,
+      "accuracy": 1.0,
+      "mean_iou": 0.7557105720043182
+    }
+  },
+  "runs": [
+    {
+      "run": "augmented",
+      "checkpoint": "augmented.pt",
+      "best": {
+        "epoch": 47,
+        "train_loss": 1.974295729682559,
+        "train_acc": 0.7023809523809523,
+        "train_iou": 0.5496611453237987,
+        "val_loss": 2.268226432800293,
+        "val_acc": 0.65,
+        "val_iou": 0.44901585578918457,
+        "learning_rate": 0.0002140706276897572
+      },
+      "epochs_run": 65,
+      "seconds": 202.17,
+      "train_count": 84,
+      "val_count": 20,
+      "parameters": 554424,
+      "seed": 42,
+      "device": "cpu",
+      "max_epochs": 65,
+      "patience": 20,
+      "batch_size": 8,
+      "max_lr": 0.001,
+      "weight_decay": 0.05,
+      "torch_version": "2.10.0+cpu"
+    },
+    {
+      "run": "noaug",
+      "checkpoint": "noaug.pt",
+      "best": {
+        "epoch": 35,
+        "train_loss": 0.7239248525528681,
+        "train_acc": 1.0,
+        "train_iou": 0.778938128834679,
+        "val_loss": 2.575934100151062,
+        "val_acc": 0.55,
+        "val_iou": 0.43943195343017577,
+        "learning_rate": 0.0005008692005462319
+      },
+      "epochs_run": 55,
+      "seconds": 133.71,
+      "train_count": 84,
+      "val_count": 20,
+      "parameters": 554424,
+      "seed": 42,
+      "device": "cpu",
+      "max_epochs": 65,
+      "patience": 20,
+      "batch_size": 8,
+      "max_lr": 0.001,
+      "weight_decay": 0.05,
+      "torch_version": "2.10.0+cpu"
+    }
+  ],
+  "test_evaluated": false
+}

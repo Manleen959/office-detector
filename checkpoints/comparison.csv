@@ -1,0 +1,3 @@
+run,best_epoch,epochs,val_loss,correct,validation_photos,val_acc,val_iou
+augmented,47,65,2.268226432800293,13,20,0.65,0.44901585578918457
+noaug,35,55,2.575934100151062,11,20,0.55,0.43943195343017577
