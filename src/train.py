@@ -1,4 +1,4 @@
-"""Train OfficeNet on the Step 6 split. Only training and validation are used."""
+"""Train OfficeNet on the scene split. Only training and validation are used."""
 import argparse
 import csv
 import json
@@ -178,7 +178,7 @@ def validate_checkpoint(path, validation, device="cpu"):
     return measured
 
 
-def train_run(root, stats, device, out, augmentation=True, epochs=150, patience=25):
+def train_run(root, stats, device, out, augmentation=True, epochs=150, patience=20):
     """Start from independent random weights. Save the epoch with lowest validation loss."""
     if epochs < 1 or patience < 1:
         raise ValueError("Choose positive epoch and patience limits.")
@@ -313,7 +313,7 @@ def compare_runs(out, runs, stats, smoke, fit):
         print(f"{line['run']:10s}   epoch {line['best_epoch']:3d}   loss {line['val_loss']:.3f}"
               f"   correct {line['correct']}/{line['validation_photos']}   mean IoU {line['val_iou']:.3f}")
     print(f"Selected {selected['run']} at epoch {selected['best']['epoch']} for best.pt.")
-    print("Each validation photo is worth 25 percentage points. The test set is still reserved.")
+    print("Each validation photo is worth 5 percentage points. The test set is still reserved.")
     return report
 
 
@@ -339,7 +339,7 @@ def main():
     parser.add_argument("--root", default="data", type=Path)
     parser.add_argument("--stats", default=Path("src/stats.json"), type=Path)
     parser.add_argument("--out", default=Path("checkpoints"), type=Path)
-    parser.add_argument("--epochs", type=int, default=150)
+    parser.add_argument("--epochs", type=int, default=65)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--no-aug", action="store_true", help="Train only the unaugmented baseline.")
     group.add_argument("--compare", action="store_true", help="Run both checks and both full experiments.")

@@ -15,18 +15,18 @@ class OfficeNetTests(unittest.TestCase):
     def test_input_and_parameter_budget(self):
         self.assertEqual(SIZE, INPUT_SIZE)
         self.assertEqual(len(CLASSES), NUM_CLASSES)
-        self.assertEqual(trainable_parameters(self.model), 1_830_792)
+        self.assertEqual(trainable_parameters(self.model), 554_424)
         self.assertLess(trainable_parameters(self.model), PARAMETER_LIMIT)
-        for bad_shape in [(3, 320, 320), (1, 1, 320, 320), (1, 3, 320, 319)]:
+        for bad_shape in [(3, 192, 192), (1, 1, 192, 192), (1, 3, 192, 319)]:
             with self.assertRaisesRegex(ValueError, "Expected a batch"):
                 self.model(torch.zeros(bad_shape))
 
     @torch.inference_mode()
     def test_resolution_and_cpu_outputs(self):
         self.model.eval()
-        x = torch.randn(1, 3, 320, 320)
+        x = torch.randn(1, 3, 192, 192)
         features = x
-        expected = [(32, 160), (48, 80), (64, 40), (128, 20), (192, 10)]
+        expected = [(16, 96), (32, 48), (48, 24), (64, 12), (96, 6)]
         stages = []
         for i, layer in enumerate(self.model.backbone):
             features = layer(features)
@@ -48,7 +48,7 @@ class OfficeNetTests(unittest.TestCase):
 
     def test_both_outputs_reach_backbone(self):
         self.model.train()
-        scores, boxes = self.model(torch.randn(2, 3, 320, 320))
+        scores, boxes = self.model(torch.randn(2, 3, 192, 192))
         self.assertEqual(scores.shape, boxes.shape)
         self.assertEqual(scores.shape, (2, 4))
         first = next(self.model.backbone.parameters())

@@ -1,9 +1,9 @@
-"""OfficeNet detects a single office object in a 320 by 320 RGB input."""
+"""OfficeNet detects a single office object in a 192 by 192 RGB input."""
 import torch
 from torch import nn
 
 
-INPUT_SIZE = 320
+INPUT_SIZE = 192
 NUM_CLASSES = 4
 PARAMETER_LIMIT = 2_000_000
 
@@ -37,12 +37,12 @@ class OfficeNet(nn.Module):
     """Return raw class scores and a normalized box for each input photo.
 
     The order is Stapler, Pen, Pencil, Glasses. The box uses center x,
-    center y, width and height relative to the padded 320 by 320 input.
+    center y, width and height relative to the padded 192 by 192 input.
     """
 
     def __init__(self):
         super().__init__()
-        channels = (32, 48, 64, 128, 192)
+        channels = (16, 32, 48, 64, 96)
         layers = [conv(3, channels[0], stride=2)]
         for previous, current in zip(channels, channels[1:]):
             layers.extend([conv(previous, current, stride=2), Residual(current)])

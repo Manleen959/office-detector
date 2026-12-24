@@ -10,7 +10,7 @@ from torch.utils.data import Dataset
 from torchvision.transforms import ColorJitter, functional as TF
 
 CLASSES = ("Stapler", "Pen", "Pencil", "Glasses")
-SIZE = 320
+SIZE = 192
 GREY = (114, 114, 114)
 JITTER = ColorJitter(brightness=0.4, contrast=0.4, saturation=0.3, hue=0.03)
 

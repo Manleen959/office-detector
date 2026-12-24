@@ -26,7 +26,7 @@ def visible_edges(image):
 
 class GeometryTests(unittest.TestCase):
     def setUp(self):
-        self.box = [36, 60, 200, 113]
+        self.box = [36, 60, 146, 113]
         self.image = mask((SIZE, SIZE), self.box)
 
     def test_odd_dimension_letterbox(self):
@@ -47,7 +47,7 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(box, self.box)
 
     def test_affine_and_clipping(self):
-        for args in [(0, 1, -45, 10), (12, 0.91, 6, 15), (-8, 1.1, 30, 7)]:
+        for args in [(0, 1, -45, 10), (12, 0.91, 6, 15), (-8, 1.1, 15, 7)]:
             image, box = _warp(self.image, self.box, *args)
             self.assertIsNot(image, self.image)
             for observed, expected in zip(visible_edges(image), box):
@@ -89,10 +89,10 @@ class DatasetTests(unittest.TestCase):
             ds = OfficeDataset(part, mean=[.5]*3, std=[.25]*3, root=self.root)
             self.assertEqual(len(ds), 1)
             rgb, label, target = ds[0]
-            self.assertEqual(tuple(rgb.shape), (3, 320, 320))
+            self.assertEqual(tuple(rgb.shape), (3, 192, 192))
             self.assertEqual(CLASSES[label], "Pen")
             torch.testing.assert_close(target, torch.tensor([.5, .5, 1., .75]))
-            torch.testing.assert_close(rgb[:, 160, 160], torch.full((3,), 2.0))
+            torch.testing.assert_close(rgb[:, 96, 96], torch.full((3,), 2.0))
             if part != "train":
                 with self.assertRaises(ValueError):
                     OfficeDataset(part, augment=True, root=self.root)
