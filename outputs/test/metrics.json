@@ -1,0 +1,39 @@
+{
+  "split": "test",
+  "photos": 16,
+  "accuracy": 0.5,
+  "mean_iou": 0.46024728651153524,
+  "detection_accuracy": 0.4375,
+  "class_order": [
+    "Stapler",
+    "Pen",
+    "Pencil",
+    "Glasses"
+  ],
+  "confusion_true_rows": [
+    [
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      3
+    ],
+    [
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      3
+    ]
+  ]
+}

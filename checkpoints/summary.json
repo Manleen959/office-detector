@@ -1,0 +1,64 @@
+{
+  "selection": "Lowest validation loss across both runs",
+  "selected": "augmented",
+  "checkpoint": "best.pt",
+  "smoke": null,
+  "fit_check": null,
+  "runs": [
+    {
+      "run": "augmented",
+      "checkpoint": "augmented.pt",
+      "best": {
+        "epoch": 15,
+        "train_loss": 2.6936248143514,
+        "train_acc": 0.4895833333333333,
+        "train_iou": 0.48559994126359624,
+        "val_loss": 2.0932570457458497,
+        "val_acc": 0.5333333333333333,
+        "val_iou": 0.5901143074035644,
+        "learning_rate": 0.0004013313121221431
+      },
+      "epochs_run": 22,
+      "seconds": 96.79,
+      "train_count": 417,
+      "val_count": 15,
+      "parameters": 625432,
+      "seed": 42,
+      "device": "cpu",
+      "max_epochs": 24,
+      "patience": 7,
+      "batch_size": 8,
+      "max_lr": 0.001,
+      "weight_decay": 0.05,
+      "torch_version": "2.10.0+cpu"
+    },
+    {
+      "run": "noaug",
+      "checkpoint": "noaug.pt",
+      "best": {
+        "epoch": 8,
+        "train_loss": 1.94084229071935,
+        "train_acc": 0.6979166666666666,
+        "train_iou": 0.5780074459811052,
+        "val_loss": 2.490742301940918,
+        "val_acc": 0.4666666666666667,
+        "val_iou": 0.5315801938374837,
+        "learning_rate": 0.0008465856784002059
+      },
+      "epochs_run": 15,
+      "seconds": 28.62,
+      "train_count": 417,
+      "val_count": 15,
+      "parameters": 625432,
+      "seed": 42,
+      "device": "cpu",
+      "max_epochs": 24,
+      "patience": 7,
+      "batch_size": 8,
+      "max_lr": 0.001,
+      "weight_decay": 0.05,
+      "torch_version": "2.10.0+cpu"
+    }
+  ],
+  "test_evaluated": false
+}
