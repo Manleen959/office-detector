@@ -1,14 +1,9 @@
-# Image sources
+# Image and label credits
 
-## Original photographs
+Use this collection for noncommercial coursework. Individual photo rights remain with the creators. Preserve the per-image credits and licence links in [data/credits.csv](data/credits.csv) with any copy. Cropped and resized versions are distributed under each original image's listed licence, including ShareAlike where specified. No endorsement is implied.
 
-Record who took the photographs, the collection dates, the number retained per class and any processing once the collection is ready. No photographs have been recorded yet.
+* Manleen959 contributed 40 original phone photographs with manually reviewed boxes from two sessions, resized to a 640 pixel long edge. Permission here is for the project. No extracted frames or painted annotation previews are included.
+* [Open Images](https://storage.googleapis.com/openimages/web/download_v7.html), Google Open Images team, 389 photos from the training pool. V6 bounding boxes are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Flickr photos are CC BY 2.0 according to the [image metadata](https://storage.googleapis.com/openimages/2018_04/train/train-images-boxable-with-rotation.csv). The table gives original authors, links and image IDs.
+* [LVIS v1](https://www.lvisdataset.org/dataset), Gupta, Dollar and Girshick and the LVIS team, 19 pre-labelled photos from [COCO 2017](https://cocodataset.org/#download). LVIS annotations are CC BY 4.0. The photos retain the Flickr licences recorded in COCO, including BY, BY-SA, BY-NC and BY-NC-SA 2.0. IDs beginning with lv refer to COCO image IDs. Where the original page was unavailable the credit gives the Flickr photo ID and link from the dataset. COCO does not supply individual author names in its metadata.
 
-## External datasets
-
-No external datasets have been used. Before importing a dataset, verify that its licence permits the intended use. Keep its attribution and record the number of images actually retained.
-
-| Dataset | Creator | Source URL | Licence | Images retained | Changes made |
-| --- | --- | --- | --- | ---: | --- |
-
-This template follows the build guide. Check section 3.5 of the assignment for any additional fields.
+Public images were filtered for single targets, cropped using the supplied boxes with variable context, rescaled to 640 pixels on the long edge and encoded as JPEG. Coordinates were translated and rescaled to match. Class names were mapped to Stapler, Pen, Pencil and Glasses. All public labels came from existing annotations. Source licences are based on dataset records, which may outlast live source pages.

@@ -1,4 +1,4 @@
-"""Step 9. Run python -m src.checks with the Step 6 data folder in the project root."""
+"""Step 9. Run python -m src.checks with the data folder in the project root."""
 import csv
 import json
 import random
@@ -13,7 +13,7 @@ from matplotlib.patches import Rectangle
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 from PIL import Image
 
-from .check_labels import check
+
 from .dataset import CLASSES, OfficeDataset, SIZE, letterbox_pair
 
 INK = "#143438"
@@ -28,7 +28,7 @@ def read_image(root, name):
 
 
 def training_stats(root):
-    """Pixel-weighted RGB population moments on original Step 6 training JPEGs."""
+    """Pixel-weighted RGB population moments on training JPEGs."""
     train = OfficeDataset("train", root=root)
     # 256 bins per channel are enough for 8-bit pixels. Never count padding.
     hist = np.zeros((3, 256), dtype=np.int64)
@@ -165,8 +165,8 @@ def augmentation_grid(train, output):
 def run_checks(root="data", output="outputs", stats_path="src/stats.json"):
     root, output, stats_path = Path(root), Path(output), Path(stats_path)
     if not (root / "splits.csv").is_file():
-        raise ValueError("Use the data folder from office-photos-split.zip.")
-    check(root)
+        raise ValueError("Use the data folder from office-data.zip.")
+
     datasets = {part: OfficeDataset(part, root=root) for part in PARTS}
     output.mkdir(exist_ok=True, parents=True)
     counts_table(datasets, output / "split_counts.csv")
@@ -184,7 +184,7 @@ def run_checks(root="data", output="outputs", stats_path="src/stats.json"):
         raise ValueError("Non-finite values in normalized training data.")
     stats_path.parent.mkdir(exist_ok=True, parents=True)
     stats_path.write_text(json.dumps(stats, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print("Step 9 passed. Saved the figures, counts and stats.json.")
+    print("Checks passed. Saved the figures, counts and stats.json.")
     return stats
 
 

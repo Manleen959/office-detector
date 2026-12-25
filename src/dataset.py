@@ -139,6 +139,7 @@ class OfficeDataset(Dataset):
         if labels.keys() != parts.keys():
             raise ValueError("The annotation and split files list different photos.")
 
+        self.cache = {}
         self.rows = []
         for name, row in labels.items():
             part = parts[name]["split"]
@@ -152,14 +153,20 @@ class OfficeDataset(Dataset):
     def __len__(self):
         return len(self.rows)
 
-    def __getitem__(self, index):
+    def load_pair(self, index):
         row = self.rows[index]
         with Image.open(self.root / "images" / row["filename"]) as photo:
             image = photo.convert("RGB")
         box = [int(row[key]) for key in ("xmin", "ymin", "xmax", "ymax")]
         if not (0 <= box[0] < box[2] <= image.width and 0 <= box[1] < box[3] <= image.height):
             raise ValueError(f"Invalid box for {row['filename']}")
-        image, box = letterbox_pair(image, box)
+        return letterbox_pair(image, box)
+
+    def __getitem__(self, index):
+        row = self.rows[index]
+        if index not in self.cache:
+            self.cache[index] = self.load_pair(index)
+        image, box = self.cache[index]
         if self.augment:
             image, box = augment(image, box)
         tensor = TF.normalize(TF.to_tensor(image), self.mean, self.std)
